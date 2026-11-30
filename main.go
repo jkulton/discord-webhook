@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 )
 
@@ -30,7 +32,7 @@ func main() {
 
 	resp, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(jsonStr))
 	if err != nil {
-		fmt.Printf("Request failed: %s\n", err)
+		fmt.Printf("Request failed: %s\n", redactURL(err))
 		os.Exit(1)
 	}
 	defer resp.Body.Close()
@@ -39,4 +41,17 @@ func main() {
 		fmt.Printf("Request rejected: %s\n", resp.Status)
 		os.Exit(1)
 	}
+}
+
+// redactURL strips the webhook URL, which contains a secret token, from err.
+func redactURL(err error) error {
+	var urlErr *url.Error
+	if !errors.As(err, &urlErr) {
+		return err
+	}
+	// Parse errors can quote pieces of the URL in the underlying error too.
+	if urlErr.Op == "parse" {
+		return errors.New("invalid webhook URL")
+	}
+	return urlErr.Err
 }
