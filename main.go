@@ -25,7 +25,12 @@ func main() {
 	resp, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(jsonStr))
 	if err != nil {
 		fmt.Printf("Request failed: %s\n", err)
-		return
+		os.Exit(1)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		fmt.Printf("Request rejected: %s\n", resp.Status)
+		os.Exit(1)
+	}
 }
