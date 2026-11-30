@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"net/http"
@@ -21,7 +22,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	jsonStr := []byte(fmt.Sprintf("{\"content\":\"%s\"}", content))
+	jsonStr, err := json.Marshal(map[string]string{"content": content})
+	if err != nil {
+		fmt.Printf("Encoding message failed: %s\n", err)
+		os.Exit(1)
+	}
+
 	resp, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(jsonStr))
 	if err != nil {
 		fmt.Printf("Request failed: %s\n", err)
