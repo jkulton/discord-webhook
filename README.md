@@ -10,6 +10,8 @@ go build .
 Usage of ./discord-webhook:
   --content string
         Content for message
+  --timeout duration
+        Time limit for the request, such as 500ms or 30s (default 10s)
   --webhook-url string
         URL for messaging webhook
 ```

@@ -9,18 +9,26 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"time"
 )
 
 func main() {
 	var webhookURL string
 	var content string
+	var timeout time.Duration
 
 	flag.StringVar(&webhookURL, "webhook-url", "", "URL for messaging webhook")
 	flag.StringVar(&content, "content", "", "Content for message")
+	flag.DurationVar(&timeout, "timeout", 10*time.Second, "Time limit for the request, such as 500ms or 30s")
 	flag.Parse()
 
 	if webhookURL == "" {
 		fmt.Println("webhook-url cannot be empty")
+		os.Exit(1)
+	}
+
+	if timeout <= 0 {
+		fmt.Println("timeout must be greater than zero")
 		os.Exit(1)
 	}
 
@@ -30,7 +38,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	resp, err := http.Post(webhookURL, "application/json", bytes.NewBuffer(jsonStr))
+	client := &http.Client{Timeout: timeout}
+	resp, err := client.Post(webhookURL, "application/json", bytes.NewBuffer(jsonStr))
 	if err != nil {
 		fmt.Printf("Request failed: %s\n", redactURL(err))
 		os.Exit(1)
